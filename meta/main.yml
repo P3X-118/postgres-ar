@@ -1,9 +1,9 @@
 ---
 galaxy_info:
   role_name: postgres
-  namespace: devture
-  author: Slavi Pantaleev
-  company: Devture Ltd
+  namespace: P3X-118
+  author: Oneill
+  company: SGC
   description: Postgres role
   platforms:
     - name: Debian

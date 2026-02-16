@@ -75,7 +75,7 @@
 # For this reason, we determine and use the currently used network.
 # Restarting the service later would put it in the current network.
 - name: Check Postgres container network
-  ansible.builtin.command: "{{ devture_systemd_docker_base_host_command_docker }} container inspect {{ postgres_identifier }} --format '{% raw %}{{.HostConfig.NetworkMode}}{% endraw %}'"
+  ansible.builtin.command: "{{ sysd_docker_host_command }} container inspect {{ postgres_identifier }} --format '{% raw %}{{.HostConfig.NetworkMode}}{% endraw %}'"
   register: postgres_container_network_check_result
   changed_when: false
 

@@ -21,7 +21,7 @@
 - name: Execute Postgres managed database initialization SQL file for {{ managed_db.name }}
   ansible.builtin.command:
     cmd: >-
-      {{ devture_systemd_docker_base_host_command_docker }} run
+      {{ sysd_docker_host_command }} run
       --rm
       --user={{ postgres_container_uid }}:{{ postgres_container_gid }}
       {% if postgres_container_cap_drop_all_enabled %}

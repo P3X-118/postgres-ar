@@ -67,7 +67,7 @@
 
 - name: Ensure outdated Postgres service doesn't exist
   ansible.builtin.file:
-    path: "{{ devture_systemd_docker_base_systemd_path }}/{{ postgres_identifier }}.service"
+    path: "{{ sysd_docker_service_path }}/{{ postgres_identifier }}.service"
     state: absent
   when: "result_pg_old_data_dir_stat.stat.exists"
 

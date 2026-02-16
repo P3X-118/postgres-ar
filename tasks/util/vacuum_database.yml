@@ -2,7 +2,7 @@
 - name: Generate Postgres database vacuum command
   ansible.builtin.set_fact:
     postgres_vacuum_run_command: >-
-      {{ devture_systemd_docker_base_host_command_docker }} run
+      {{ sysd_docker_host_command }} run
       --rm
       --name={{ postgres_identifier }}-vacuum
       --user={{ postgres_container_uid }}:{{ postgres_container_gid }}

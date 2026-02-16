@@ -6,7 +6,7 @@
 ---
 - name: Check existence of Postgres systemd service
   ansible.builtin.stat:
-    path: "{{ devture_systemd_docker_base_systemd_path }}/{{ postgres_identifier }}.service"
+    path: "{{ sysd_docker_service_path }}/{{ postgres_identifier }}.service"
   register: postgres_service_stat
 
 - name: Uninstall Postgres systemd service and scripts
@@ -20,7 +20,7 @@
 
     - name: Ensure Postgres systemd service does not exist
       ansible.builtin.file:
-        path: "{{ devture_systemd_docker_base_systemd_path }}/{{ postgres_identifier }}.service"
+        path: "{{ sysd_docker_service_path }}/{{ postgres_identifier }}.service"
         state: absent
 
     - name: Ensure Postgres scripts do not exist
@@ -29,16 +29,16 @@
         state: absent
 
     - name: Ensure Postgres container network does not exist via community.docker.docker_network
-      when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'
+      when: sysd_docker_net_creation_method == 'ansible-module'
       community.docker.docker_network:
         name: "{{ postgres_container_network }}"
         state: absent
 
     - name: Ensure Postgres container network does not exist via ansible.builtin.command
-      when: devture_systemd_docker_base_container_network_creation_method == 'command'
+      when: sysd_docker_net_creation_method == 'command'
       ansible.builtin.command:
         cmd: >-
-          {{ devture_systemd_docker_base_host_command_docker }} network rm
+          {{ sysd_docker_host_command }} network rm
           {{ postgres_container_network }}
       register: network_deletion_result
       changed_when: postgres_container_network in network_deletion_result.stdout
@@ -52,9 +52,9 @@
 - name: Notify if Postgres local data remains
   when: postgres_data_path_stat.stat.exists | bool
   ansible.builtin.set_fact:
-    devture_playbook_runtime_messages_list: |
+    runtime_messages_list: |
       {{
-        devture_playbook_runtime_messages_list | default([])
+        runtime_messages_list | default([])
         +
         [
           "Note: You are not using a local Postgres database, but some old data remains from before in `" + postgres_data_path + "`. Feel free to delete it."

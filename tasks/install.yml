@@ -13,9 +13,9 @@
     - name: Inject warning if detected Postgres version number not eligible
       when: "postgres_detected_version_number not in postgres_eligible_versions"
       ansible.builtin.set_fact:
-        devture_playbook_runtime_messages_list: |
+        runtime_messages_list: |
           {{
-            devture_playbook_runtime_messages_list | default([])
+            runtime_messages_list | default([])
             +
             [
               "WARNING: We detected that Postgres version (" + postgres_detected_version_number | string + ") is already installed, but it's not normally eligible for installation for your setup. You or some other role is currently restricting `postgres_allowed_versions` to " + postgres_allowed_versions | to_json + " for compatibility reasons. Perhaps this other role does not support other Postgres versions. You can suppress this warning by force-settting `postgres_allowed_versions` to something like [" + postgres_detected_version_number | to_json + "], though it would be better to figure out where the restriction comes from and to potentially downgrade Postgres to the maximum allowed version (" + postgres_eligible_version_max | string + ") imposed by the current restrictions.",
@@ -25,9 +25,9 @@
     - name: Inject warning if on maximum eligible Postgres version, but held back from the maximum known version
       when: "postgres_detected_version_number == postgres_eligible_version_max and postgres_eligible_version_max < postgres_known_version_max"
       ansible.builtin.set_fact:
-        devture_playbook_runtime_messages_list: |
+        runtime_messages_list: |
           {{
-            devture_playbook_runtime_messages_list | default([])
+            runtime_messages_list | default([])
             +
             [
               "NOTE: We detected that Postgres version (" + postgres_detected_version_number | string + ") is already installed. While a newer version (" + postgres_known_version_max | string + ") is normally available, it's not eligible for installation for your setup. You or some other role is currently restricting `postgres_allowed_versions` (likely via `postgres_allowed_versions_auto` or `postgres_allowed_versions_custom`) to " + postgres_allowed_versions | to_json + " for compatibility reasons. Perhaps this other role does not support the newer Postgres version.",
@@ -36,9 +36,9 @@
 
     - name: Inject warning if on an old version of Postgres
       ansible.builtin.set_fact:
-        devture_playbook_runtime_messages_list: |
+        runtime_messages_list: |
           {{
-            devture_playbook_runtime_messages_list | default([])
+            runtime_messages_list | default([])
             +
             [
               "NOTE: Your setup is on an old Postgres version (" + postgres_detected_version_number | string + ") and can be upgraded to version " + postgres_available_upgrade_versions | max | string + ". You can upgrade using --tags=upgrade-postgres"
@@ -61,8 +61,8 @@
     force_source: "{{ postgres_container_image_force_pull if ansible_version.major > 2 or ansible_version.minor >= 8 else omit }}"
     force: "{{ omit if ansible_version.major > 2 or ansible_version.minor >= 8 else postgres_container_image_force_pull }}"
   register: result
-  retries: "{{ devture_playbook_help_container_retries_count }}"
-  delay: "{{ devture_playbook_help_container_retries_delay }}"
+  retries: "{{ container_retry }}"
+  delay: "{{ container_retry_delay }}"
   until: result is not failed
 
 - name: Ensure Postgres paths exist
@@ -100,15 +100,15 @@
 
 - name: Ensure Postgres container network is created
   community.docker.docker_network:
-    enable_ipv6: "{{ devture_systemd_docker_base_ipv6_enabled }}"
+    enable_ipv6: "{{ sysd_docker_ipv6_enabled }}"
     name: "{{ postgres_container_network }}"
     driver: bridge
-    driver_options: "{{ devture_systemd_docker_base_container_networks_driver_options }}"
+    driver_options: "{{ sysd_docker_net_driver_opts }}"
 
 - name: Ensure Postgres systemd service installed
   ansible.builtin.template:
     src: "{{ role_path }}/templates/systemd/postgres.service.j2"
-    dest: "{{ devture_systemd_docker_base_systemd_path }}/{{ postgres_identifier }}.service"
+    dest: "{{ sysd_docker_service_path }}/{{ postgres_identifier }}.service"
     mode: "0644"
   register: postgres_systemd_service_result
 
@@ -127,9 +127,9 @@
 
 - name: Inject warning if backup data remains
   ansible.builtin.set_fact:
-    devture_playbook_runtime_messages_list: |
+    runtime_messages_list: |
       {{
-        devture_playbook_runtime_messages_list | default([])
+        runtime_messages_list | default([])
         +
         [
           "NOTE: You have some Postgres backup data in `" + postgres_data_path + "-auto-upgrade-backup`, which was created during the last major Postgres update you ran. If your setup works well after this upgrade, feel free to delete this whole directory."

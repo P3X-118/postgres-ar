@@ -81,7 +81,7 @@
 - name: Perform Postgres database dump
   ansible.builtin.command:
     cmd: >-
-      {{ devture_systemd_docker_base_host_command_docker }} run --rm --name {{ postgres_identifier }}-dump
+      {{ sysd_docker_host_command }} run --rm --name {{ postgres_identifier }}-dump
       --log-driver=none
       --user={{ postgres_container_uid }}:{{ postgres_container_gid }}
       --network={{ postgres_container_network }}
@@ -135,7 +135,7 @@
 - name: Generate Postgres database import command
   ansible.builtin.set_fact:
     postgres_import_command: >-
-      {{ devture_systemd_docker_base_host_command_docker }} run --rm --name {{ postgres_identifier }}-import
+      {{ sysd_docker_host_command }} run --rm --name {{ postgres_identifier }}-import
       --log-driver=none
       --user={{ postgres_container_uid }}:{{ postgres_container_gid }}
       --cap-drop=ALL
